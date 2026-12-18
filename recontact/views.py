@@ -34,9 +34,10 @@ class RecontactView(View):
     site_key = recontact_attrs['site_key']
 
     def post(self, request, *args, **kwargs):
-        form = RecontactForm(data=request.POST)
+        form = RecontactForm(data=request.POST, request=request)
         context= self._get_extra_context(request, *args, **kwargs)
         if form.is_valid():
+            request.session.pop('recaptcha_ok', None)
             subject = request.POST.get('subject', 'spam')
             sender = request.POST.get('sender', 'unknown')
             reply_to = request.POST.get('reply_to', '')
@@ -54,7 +55,11 @@ class RecontactView(View):
             if not phone:
                 email.send()
             return HttpResponseRedirect(request.META['HTTP_REFERER'] + 'sent/')
-        context.update({'form': form, 'site_key': self.site_key})
+        context.update({'form': form,
+                        'site_key': self.site_key,
+                        'recaptcha_ok': request.session.get('recaptcha_ok', False),
+                        })
+        assert context.get('recaptcha_ok') is True, f"context={context}, session={dict(request.session)}"
         return render(request, self.template_name, context)
 
     def get(self, request, *args, **kwargs):
@@ -62,7 +67,10 @@ class RecontactView(View):
         if kwargs.get('sent', None):
             return render(request, self.confirmation_template_name, context)
         else:
-            context.update({'form': RecontactForm(), 'site_key': self.site_key})
+            context.update({'form': RecontactForm(),
+                            'site_key': self.site_key,
+                            'recaptcha_ok': request.session.get('recaptcha_ok', False),
+                            })
             return render(request, self.template_name, context)
 
     def _get_addresses(self, request, *args, **kwargs):

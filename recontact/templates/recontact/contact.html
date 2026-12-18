@@ -4,13 +4,20 @@
 {% block icons %}{% endblock %}
 {% block page_style %}{% endblock %}
 {% block headscript %}
-<script type="text/javascript" src='https://www.google.com/recaptcha/api.js'>
-</script>
-<script type="text/javascript">
-  function onSubmit(token) {
-  document.getElementById("recontact_form").submit();
+{% if recaptcha_ok %}
+<script>
+  function sendMessage() {
+      document.getElementById("contact_form").submit();
   }
 </script>
+{% else %}
+<script src='https://www.google.com/recaptcha/api.js'></script>
+<script>
+  function onSubmit(token) {
+  document.getElementById("contact_form").submit();
+  }
+</script>
+{% endif %}
 {% endblock %}
 {% block content %}
 <h1>Contact Us</h1>
@@ -22,12 +29,16 @@
 		<th>
 		</th>
 		<td>
+{% if not recaptcha_ok %}
 		  <button class="g-recaptcha recontact"
-			  id="id_create_account"
-			  name="create_account"
+			  id="id_send_message"
+			  name="send_message"
 			  data-badge="bottomright"
 			  data-sitekey="{{ site_key }}"
 			  data-callback="onSubmit">Send Message</button>
+{% else %}
+                  <button type="button" onclick="sendMessage();">Send Message</button>
+(% endif %}
 		</td>
 	      </tr>
 	    </table>
