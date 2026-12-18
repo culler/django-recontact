@@ -41,15 +41,18 @@ class RecontactView(View):
             sender = request.POST.get('sender', 'unknown')
             reply_to = request.POST.get('reply_to', '')
             message = request.POST.get('message', '')
-            body = 'Message received from %s <%s>:\n\n%s'%(
-                sender, reply_to, message)
+            phone = request.POST.get('phone', '')
+            body = 'Message received from %s <%s> (%s):\n\n%s'%(
+                sender, reply_to, phone, message)
             email = EmailMessage(
                 subject='%s %s'%(self.query, subject),
                 to=self._get_addresses(request, *args, **kwargs),
                 body=body,
                 headers = {'Reply-To': reply_to} if reply_to else {}
             )
-            email.send()
+            # The phone field is our XRumer honeypot - invisible to humans.
+            if not phone:
+                email.send()
             return HttpResponseRedirect(request.META['HTTP_REFERER'] + 'sent/')
         context.update({'form': form, 'site_key': self.site_key})
         return render(request, self.template_name, context)
