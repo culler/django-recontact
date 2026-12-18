@@ -50,14 +50,14 @@ class RecontactForm(Form):
         token = self.data.get('g-recaptcha-response')
         if not token:
             raise ValidationError(
-                'Please complete the reCAPTCHA challenge.'
+                'Please complete the reCAPTCHA.'
             )
         if not secret_key:
             raise ValidationError(
-                'The contact form is temporarily unavailable.'
+                'Sorry! This form is not working.'
             )
         if not verify_recaptcha(token, secret_key):
             raise ValidationError(
-                'reCAPTCHA verification failed. Please try again.'
+                'reCAPTCHA failed. Please resubmit.'
             )
         return cleaned_data
