@@ -3,11 +3,14 @@ from django.forms import (
     TextInput, EmailInput, ValidationError)
 from django.core.validators import RegexValidator
 from recontact.recaptcha import verify_recaptcha
+import re
 
-NoClickBait = RegexValidator(regex=r'https?:|[A-z]+\.[A-z]+',
-                             message='Please remove all URLs.',
-                             inverse_match=True)
-NoEmails = RegexValidator(regex='@',
+NoClickBait = RegexValidator(
+    regex=r'(?i)https?://\S+|([a-z0-9][a-z0-9-]{1,61}\.)+[a-z]{2,12}(?!\.[a-z]\b)(?:/\S*)?',
+    message='Please remove all URLs.',
+    inverse_match=True)
+NoEmails = RegexValidator(
+    regex=r'(?i)[\w.+-]+@([a-z0-9-]+\.)+[a-z]{2,12}\b|(^|(?<=\s))@[a-z0-9_.]{1,30}\b',
     message='Please remove email addresses and social media handles.',
     inverse_match=True)
 
